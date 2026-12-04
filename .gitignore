@@ -1,7 +1,28 @@
+# Local datasets, raw experiment outputs & scratch files
 /dataset_ready_for_cloud
 /images
 /notebooks
 /notes
-/results1
-/results4core
-/results_10core
+/results/4core
+/results/10core
+/results/20core
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
