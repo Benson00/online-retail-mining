@@ -78,8 +78,14 @@ Execution times (in seconds) from [`plots/scalability/scalability_summary.csv`](
 | **4 Cores** | `0.02` | 486.55 | **27.87** | 513.65 |
 
 **Key Observations:**
-- **FP-Growth** achieves the lowest execution time across all configurations by avoiding iterative candidate generation and multi-pass RDD shuffles.
-- **Apriori and SON** show strong parallel speedup when scaling from 4 to 20 cores: at `min_support = 0.02`, runtime drops from **486.55 s → 162.77 s** (~3.0x) for Apriori and **513.65 s → 189.43 s** (~2.7x) for SON.
+- **FP-Growth** achieves the lowest execution time across all configurations (flat green line in the **Scalability Dashboard** below) by avoiding iterative candidate generation and multi-pass RDD shuffles.
+- **Apriori and SON** show strong parallel speedup when scaling from 4 to 20 cores (as seen across all three support panels in the **Scalability Dashboard**): at `min_support = 0.02`, runtime drops from **486.55 s → 162.77 s** (~3.0x) for Apriori and **513.65 s → 189.43 s** (~2.7x) for SON.
+- **Why SON is slightly slower than Distributed Apriori:** As shown in the **SON Phase Breakdown** chart (right), the bottleneck is **not** the Phase 2 `broadcast` (barely visible at the top of each bar, **0.68–1.31 s** on 20 cores), but **Phase 1** (>99% of SON's runtime). In Phase 1, each partition independently runs local Apriori with a scaled threshold and without $(k-1)$-subset pruning, generating many local candidates in Python, whereas Distributed Apriori prunes globally at every level and the dataset fits in memory.
+
+<p align="center">
+  <img src="plots/dashboards/dashboard_scalability.png" alt="Scalability Dashboard" width="64%" />
+  <img src="plots/20core/5_son_breakdown.png" alt="SON Phase 1 vs Phase 2 Breakdown (20 Cores)" width="34%" />
+</p>
 
 ### Quantity-Aware Analysis
 
@@ -91,7 +97,9 @@ Executed on **18,338** baskets (`10` cores, `40` partitions) in [`results/qa/`](
 | `0.025` | 11.06 | 276 | 14.44 | 276 | 1,580 |
 | `0.02` | 26.50 | 474 | 30.78 | 469 | 3,544 |
 
-Top co-purchased itemsets include pairs such as `JUMBO BAG PINK POLKADOT + JUMBO BAG RED RETROSPOT` (support `825`, max qty `800`) and `GREEN REGENCY TEACUP AND SAUCER + ROSES REGENCY TEACUP AND SAUCER` (support `768`, max qty `192`). Full rankings are available in [`results/qa/apriori_top_itemsets.csv`](results/qa/apriori_top_itemsets.csv) and [`results/qa/son_top_itemsets.csv`](results/qa/son_top_itemsets.csv).
+As shown in the **Quantity-Aware SON Dashboard** below, the same Phase 1 vs. Phase 2 behavior holds under quantity-aware mining (*Execution Time by Phase*), while *Candidate Pruning at 2.0%* highlights the gap between the `3,544` local candidates collected after Phase 1 and the `469` globally frequent itemsets retained. Top co-purchased itemsets include pairs such as `JUMBO BAG PINK POLKADOT + JUMBO BAG RED RETROSPOT` (support `825`, max qty `800`) and `GREEN REGENCY TEACUP AND SAUCER + ROSES REGENCY TEACUP AND SAUCER` (support `768`, max qty `192`). Full rankings are available in [`results/qa/apriori_top_itemsets.csv`](results/qa/apriori_top_itemsets.csv) and [`results/qa/son_top_itemsets.csv`](results/qa/son_top_itemsets.csv).
+
+![Quantity-Aware SON Dashboard](plots/qa/son_dashboard.png)
 
 ---
 
